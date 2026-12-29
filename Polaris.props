@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings shared by all projects: Polaris (shared code), Polaris_App and Polaris_Tests -->
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <JuceModules>$(MSBuildThisFileDirectory)JUCE\modules\</JuceModules>
+    <OutDir>$(MSBuildThisFileDirectory)bin\$(Configuration)\</OutDir>
+    <IntDir>$(MSBuildThisFileDirectory)obj\$(ProjectName)\$(Configuration)\</IntDir>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <AdditionalIncludeDirectories>$(MSBuildThisFileDirectory)Source;$(JuceModules);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <!-- Windows Media is off: MP3 is decoded by JUCE itself, so it also works on the N editions of Windows -->
+      <PreprocessorDefinitions>WIN32;_WINDOWS;
+JUCE_GLOBAL_MODULE_SETTINGS_INCLUDED=1;
+JUCE_STANDALONE_APPLICATION=1;
+JUCE_USE_MP3AUDIOFORMAT=1;
+JUCE_USE_OGGVORBIS=1;
+JUCE_USE_OPUS=1;
+JUCE_USE_FLAC=1;
+JUCE_USE_WINDOWS_MEDIA_FORMAT=0;
+JUCE_MODULE_AVAILABLE_juce_core=1;
+JUCE_MODULE_AVAILABLE_juce_events=1;
+JUCE_MODULE_AVAILABLE_juce_data_structures=1;
+JUCE_MODULE_AVAILABLE_juce_graphics=1;
+JUCE_MODULE_AVAILABLE_juce_gui_basics=1;
+JUCE_MODULE_AVAILABLE_juce_audio_basics=1;
+JUCE_MODULE_AVAILABLE_juce_audio_devices=1;
+JUCE_MODULE_AVAILABLE_juce_audio_formats=1;
+%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <ExceptionHandling>Sync</ExceptionHandling>
+      <WarningLevel>Level4</WarningLevel>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <AdditionalOptions>/utf-8 /bigobj %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <ClCompile Condition="'$(Configuration)'=='Debug'">
+      <PreprocessorDefinitions>DEBUG=1;_DEBUG=1;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Condition="'$(Configuration)'=='Release'">
+      <PreprocessorDefinitions>NDEBUG=1;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <!-- C++ runtime linked in, so the .exe runs without the Visual C++ Redistributable -->
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+    </ClCompile>
+  </ItemDefinitionGroup>
+</Project>

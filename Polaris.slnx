@@ -1,0 +1,8 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+  </Configurations>
+  <Project Path="Polaris_App.vcxproj" Id="a41d7c52-93e8-4b0f-8d26-71c5e0f39b01" />
+  <Project Path="Polaris.vcxproj" Id="a41d7c52-93e8-4b0f-8d26-71c5e0f39b02" />
+  <Project Path="Polaris_Tests.vcxproj" Id="a41d7c52-93e8-4b0f-8d26-71c5e0f39b03" />
+</Solution>

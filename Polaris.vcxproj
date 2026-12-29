@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Static library with the player code and JUCE, linked by the app and the tests -->
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>18.0</VCProjectVersion>
+    <ProjectGuid>{A41D7C52-93E8-4B0F-8D26-71C5E0F39B02}</ProjectGuid>
+    <Keyword>Win32Proj</Keyword>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <PlatformToolset>v145</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+    <UseDebugLibraries Condition="'$(Configuration)'=='Debug'">true</UseDebugLibraries>
+    <UseDebugLibraries Condition="'$(Configuration)'=='Release'">false</UseDebugLibraries>
+    <WholeProgramOptimization Condition="'$(Configuration)'=='Release'">true</WholeProgramOptimization>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="Polaris.props" />
+  </ImportGroup>
+  <PropertyGroup>
+    <!-- The library is an intermediate file, so keep it out of bin\ -->
+    <OutDir>$(IntDir)</OutDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <ClCompile Include="Source\Playlist.cpp" />
+    <ClInclude Include="Source\Playlist.h" />
+    <ClCompile Include="Source\Audio\Mp3Reader.cpp" />
+    <ClInclude Include="Source\Audio\Mp3Reader.h" />
+    <ClCompile Include="Source\Audio\Player.cpp" />
+    <ClInclude Include="Source\Audio\Player.h" />
+    <ClCompile Include="Source\GUI\MainComponent.cpp" />
+    <ClInclude Include="Source\GUI\MainComponent.h" />
+    <ClCompile Include="Source\GUI\PlaylistView.cpp" />
+    <ClInclude Include="Source\GUI\PlaylistView.h" />
+    <ClCompile Include="Source\GUI\IconButton.cpp" />
+    <ClInclude Include="Source\GUI\IconButton.h" />
+    <ClInclude Include="Source\GUI\DarkLookAndFeel.h" />
+  </ItemGroup>
+  <!-- JUCE modules: every .cpp/.c directly inside each module folder used -->
+  <ItemGroup>
+    <ClCompile Include="JUCE\modules\juce_audio_basics\juce_audio_basics.cpp" />
+    <ClCompile Include="JUCE\modules\juce_audio_devices\juce_audio_devices.cpp" />
+    <ClCompile Include="JUCE\modules\juce_audio_formats\juce_audio_formats.cpp" />
+    <ClCompile Include="JUCE\modules\juce_audio_formats\juce_audio_formats_flac_1.c" />
+    <ClCompile Include="JUCE\modules\juce_audio_formats\juce_audio_formats_flac_2.c" />
+    <ClCompile Include="JUCE\modules\juce_audio_formats\juce_audio_formats_ogg.c" />
+    <ClCompile Include="JUCE\modules\juce_audio_formats\juce_audio_formats_opus.c" />
+    <ClCompile Include="JUCE\modules\juce_audio_formats\juce_audio_formats_opusfile.c" />
+    <ClCompile Include="JUCE\modules\juce_core\juce_core.cpp" />
+    <ClCompile Include="JUCE\modules\juce_core\juce_core_CompilationTime.cpp" />
+    <ClCompile Include="JUCE\modules\juce_core\juce_core_zlib.c" />
+    <ClCompile Include="JUCE\modules\juce_data_structures\juce_data_structures.cpp" />
+    <ClCompile Include="JUCE\modules\juce_events\juce_events.cpp" />
+    <ClCompile Include="JUCE\modules\juce_graphics\juce_graphics.cpp" />
+    <ClCompile Include="JUCE\modules\juce_graphics\juce_graphics_Harfbuzz.cpp" />
+    <ClCompile Include="JUCE\modules\juce_graphics\juce_graphics_libjpg_1.c" />
+    <ClCompile Include="JUCE\modules\juce_graphics\juce_graphics_libjpg_2.c" />
+    <ClCompile Include="JUCE\modules\juce_graphics\juce_graphics_libjpg_3.c" />
+    <ClCompile Include="JUCE\modules\juce_graphics\juce_graphics_libpng.c" />
+    <ClCompile Include="JUCE\modules\juce_graphics\juce_graphics_libwebp_dec.c" />
+    <ClCompile Include="JUCE\modules\juce_graphics\juce_graphics_libwebp_dsp_dec.c" />
+    <ClCompile Include="JUCE\modules\juce_graphics\juce_graphics_libwebp_dsp_dec_avx2.c" />
+    <ClCompile Include="JUCE\modules\juce_graphics\juce_graphics_libwebp_dsp_dec_sse41.c" />
+    <ClCompile Include="JUCE\modules\juce_graphics\juce_graphics_libwebp_dsp_enc.c" />
+    <ClCompile Include="JUCE\modules\juce_graphics\juce_graphics_libwebp_dsp_enc_avx2.c" />
+    <ClCompile Include="JUCE\modules\juce_graphics\juce_graphics_libwebp_dsp_enc_sse41.c" />
+    <ClCompile Include="JUCE\modules\juce_graphics\juce_graphics_libwebp_enc.c" />
+    <ClCompile Include="JUCE\modules\juce_graphics\juce_graphics_libwebp_sharpyuv.c" />
+    <ClCompile Include="JUCE\modules\juce_graphics\juce_graphics_libwebp_utils.c" />
+    <ClCompile Include="JUCE\modules\juce_graphics\juce_graphics_lunasvg.c" />
+    <ClCompile Include="JUCE\modules\juce_graphics\juce_graphics_Sheenbidi.c" />
+    <ClCompile Include="JUCE\modules\juce_gui_basics\juce_gui_basics.cpp" />
+    <ClCompile Include="JUCE\modules\juce_gui_basics\juce_gui_basics_2.cpp" />
+    <ClCompile Include="JUCE\modules\juce_gui_basics\juce_gui_basics_3.cpp" />
+    <ClCompile Include="JUCE\modules\juce_gui_basics\juce_gui_basics_4.cpp" />
+    <ClCompile Include="JUCE\modules\juce_gui_basics\juce_gui_basics_5.cpp" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

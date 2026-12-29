@@ -1,0 +1,24 @@
+# Polaris
+
+Simple audio player for Windows (C++17, JUCE 9.0.6). README.md has the user guide and the build command.
+
+## Code structure
+
+- `Source/Main.cpp`: application and window; one running instance, which takes over files opened from Explorer.
+- `Source/Playlist`: the list and the current track. No sound, no GUI.
+- `Source/Audio/Player`: opens and plays one file. Doesn't open the sound card, so the tests can pull its output.
+- `Source/Audio/Mp3Reader`: corrects the length and seeking of JUCE's MP3 reader (see its header for why).
+- `Source/GUI/`: `MainComponent` connects everything and owns the sound card; `PlaylistView`, `IconButton`,
+  `DarkLookAndFeel` (Northlight's colours).
+- `Polaris.props`: settings and JUCE flags shared by the projects: `Polaris` (static library with the code and JUCE),
+  `Polaris_App` and `Polaris_Tests`.
+- `Tests/`: `juce::UnitTest`s. `Tests/Data` has generated MP3 tones, since JUCE can't write MP3.
+
+## Rules
+
+- New source files go in `Polaris.vcxproj`, new test files in `Polaris_Tests.vcxproj`.
+- A new JUCE module needs its .cpp/.c files in `Polaris.vcxproj` and a `JUCE_MODULE_AVAILABLE_` line in the props.
+- Don't edit files in `JUCE/`.
+- No file access, memory allocation or locks on the audio thread: files are decoded by the read-ahead thread.
+- Follow the JUCE code style: space before parentheses, braces on their own line.
+- After a change: build without warnings (close Polaris first) and run `bin\Debug\Tests\Polaris_Tests.exe`.
