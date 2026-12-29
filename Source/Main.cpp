@@ -58,7 +58,8 @@ private:
 };
 
 //==============================================================================
-class PolarisApplication : public juce::JUCEApplication
+class PolarisApplication : public juce::JUCEApplication,
+                           private juce::Timer
 {
 public:
     const juce::String getApplicationName() override       { return "Polaris"; }
@@ -69,11 +70,12 @@ public:
     {
         juce::LookAndFeel::setDefaultLookAndFeel (&lookAndFeel);
         window = std::make_unique<MainWindow>();
-        window->getMainComponent().addFiles (getCommandLineParameterArray(), true);
+        openFiles (getCommandLineParameterArray());
     }
 
     void shutdown() override
     {
+        stopTimer();
         window.reset();
         juce::LookAndFeel::setDefaultLookAndFeel (nullptr);
     }
@@ -90,13 +92,44 @@ public:
             path = path.unquoted();
 
         paths.removeEmptyStrings();
-        window->getMainComponent().addFiles (paths, true);
+        openFiles (paths);
         window->toFront (true);
     }
 
 private:
+    // Explorer starts Polaris once for each selected file, and they arrive in any order. So wait until
+    // no more come, then add them sorted by name and play the first one.
+    void openFiles (const juce::StringArray& paths)
+    {
+        if (paths.isEmpty())
+            return;
+
+        filesToOpen.push_back (paths);
+        startTimer (200);   // they come about 10 ms apart
+    }
+
+    void timerCallback() override
+    {
+        stopTimer();
+
+        // Files given together on one command line stay in that order
+        std::sort (filesToOpen.begin(), filesToOpen.end(), [] (const juce::StringArray& a, const juce::StringArray& b)
+        {
+            return a[0].compareNatural (b[0]) < 0;
+        });
+
+        juce::StringArray paths;
+
+        for (const auto& group : filesToOpen)
+            paths.addArray (group);
+
+        filesToOpen.clear();
+        window->getMainComponent().addFiles (paths, true);
+    }
+
     DarkLookAndFeel lookAndFeel;
     std::unique_ptr<MainWindow> window;
+    std::vector<juce::StringArray> filesToOpen;
 };
 
 START_JUCE_APPLICATION (PolarisApplication)

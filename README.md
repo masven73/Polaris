@@ -16,7 +16,8 @@ A simple audio player for Windows, built with C++ and [JUCE](https://juce.com). 
 | Delete | Remove the selected tracks from the list (never from the disk) |
 | Ctrl+O | Add files |
 
-Files can also be given on the command line or opened with "Open with" in Explorer; a running Polaris takes them over.
+Files can also be given on the command line or opened with "Open with" in Explorer; a running Polaris takes them over. Several files
+opened at once are added sorted by name, and the first one plays.
 
 ## Building
 

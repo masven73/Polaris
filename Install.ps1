@@ -88,6 +88,7 @@ foreach ($type in $types.Keys)
     Set-Value "$classes\$id" '(default)' $types[$type]
     Set-Value "$classes\$id\Application" 'ApplicationName' 'Polaris'
     Set-Value "$classes\$id\DefaultIcon" '(default)' "`"$exe`",0"
+    Set-Value "$classes\$id\shell\open" 'MultiSelectModel' 'Player'   # more than 15 files at once
     Set-Value "$classes\$id\shell\open\command" '(default)' "`"$exe`" `"%1`""
     Set-Value "$classes\$type\OpenWithProgids" $id ''
     Set-Value "$settings\Capabilities\FileAssociations" $type $id
