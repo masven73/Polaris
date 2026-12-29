@@ -42,6 +42,11 @@
     <ClCompile Include="Source\Main.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <!-- The app icon (Resources\MakeIcon.ps1 draws it) -->
+    <ResourceCompile Include="Resources\Polaris.rc" />
+    <None Include="Resources\Polaris.ico" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="Polaris.vcxproj">
       <Project>{A41D7C52-93E8-4B0F-8D26-71C5E0F39B02}</Project>
     </ProjectReference>

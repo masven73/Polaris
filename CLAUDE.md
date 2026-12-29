@@ -10,6 +10,8 @@ Simple audio player for Windows (C++17, JUCE 9.0.6). README.md has the user guid
 - `Source/Audio/Mp3Reader`: corrects the length and seeking of JUCE's MP3 reader (see its header for why).
 - `Source/GUI/`: `MainComponent` connects everything and owns the sound card; `PlaylistView`, `IconButton`,
   `DarkLookAndFeel` (Northlight's colours).
+- `Resources/`: the app icon (`Polaris.ico`, compiled in by `Polaris.rc`), drawn by `MakeIcon.ps1`: edit and rerun
+  the script instead of editing the .ico.
 - `Polaris.props`: settings and JUCE flags shared by the projects: `Polaris` (static library with the code and JUCE),
   `Polaris_App` and `Polaris_Tests`.
 - `Tests/`: `juce::UnitTest`s. `Tests/Data` has generated MP3 tones, since JUCE can't write MP3.
