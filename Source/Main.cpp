@@ -59,44 +59,64 @@ private:
 
 //==============================================================================
 class PolarisApplication : public juce::JUCEApplication,
+                           private juce::ActionListener,
                            private juce::Timer
 {
 public:
     const juce::String getApplicationName() override       { return "Polaris"; }
     const juce::String getApplicationVersion() override    { return "0.1.0"; }
-    bool moreThanOneInstanceAllowed() override             { return false; }
+
+    // Only one instance runs, but that is arranged here: JUCE's own way passes on the command line as it was typed,
+    // and then file names without a full path are looked for in the running instance's folder.
+    bool moreThanOneInstanceAllowed() override             { return true; }
 
     void initialise (const juce::String&) override
     {
+        const auto paths = getPathsFromCommandLine();
+
+        if (! instanceLock.enter (0))
+        {
+            juce::MessageManager::broadcastMessage (messageStart + paths.joinIntoString ("\n"));
+            quit();
+            return;
+        }
+
         juce::LookAndFeel::setDefaultLookAndFeel (&lookAndFeel);
         window = std::make_unique<MainWindow>();
-        openFiles (getCommandLineParameterArray());
+        openFiles (paths);
+        juce::MessageManager::getInstance()->registerBroadcastListener (this);
     }
 
     void shutdown() override
     {
+        juce::MessageManager::getInstance()->deregisterBroadcastListener (this);
         stopTimer();
         window.reset();
         juce::LookAndFeel::setDefaultLookAndFeel (nullptr);
     }
 
-    // Files opened from Explorer while Polaris is running arrive here
-    void anotherInstanceStarted (const juce::String& commandLine) override
+private:
+    static juce::StringArray getPathsFromCommandLine()
     {
-        if (window == nullptr)
-            return;
-
-        auto paths = juce::StringArray::fromTokens (commandLine, true);
+        auto paths = getCommandLineParameterArray();
+        paths.removeEmptyStrings();
 
         for (auto& path : paths)
-            path = path.unquoted();
+            path = juce::File::getCurrentWorkingDirectory().getChildFile (path).getFullPathName();
 
-        paths.removeEmptyStrings();
-        openFiles (paths);
+        return paths;
+    }
+
+    // Files opened while Polaris is running arrive here, from the other instance. All JUCE apps get each other's messages.
+    void actionListenerCallback (const juce::String& message) override
+    {
+        if (! message.startsWith (messageStart))
+            return;
+
+        openFiles (juce::StringArray::fromLines (message.substring (messageStart.length())));
         window->toFront (true);
     }
 
-private:
     // Explorer starts Polaris once for each selected file, and they arrive in any order. So wait until
     // no more come, then add them sorted by name and play the first one.
     void openFiles (const juce::StringArray& paths)
@@ -127,6 +147,8 @@ private:
         window->getMainComponent().addFiles (paths, true);
     }
 
+    const juce::String messageStart { "Polaris/open\n" };
+    juce::InterProcessLock instanceLock { "Polaris" };
     DarkLookAndFeel lookAndFeel;
     std::unique_ptr<MainWindow> window;
     std::vector<juce::StringArray> filesToOpen;
