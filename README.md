@@ -39,7 +39,7 @@ It installs for the current user, in `%LOCALAPPDATA%\Programs\Polaris`, with a S
 
 ## Licence
 
-Copyright (C) 2026 masven73
+Copyright (C) 2026 Mathias
 
 Polaris is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public
 License as published by the Free Software Foundation, version 3 or (at your option) any later version. It is distributed
