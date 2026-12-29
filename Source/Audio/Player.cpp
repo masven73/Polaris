@@ -17,26 +17,42 @@ bool Player::canOpen (const juce::File& file) const
     return formatManager.findFormatForFileExtension (file.getFileExtension()) != nullptr;
 }
 
-bool Player::load (const juce::File& file)
+std::unique_ptr<juce::AudioFormatReader> Player::open (const juce::File& file, const std::function<bool()>& shouldStop)
 {
-    pause();   // fades out, so changing track doesn't click
-    transport.setSource (nullptr);
-    readerSource.reset();
-    length = 0.0;
-
     std::unique_ptr<juce::AudioFormatReader> reader (formatManager.createReaderFor (file));
 
     if (reader == nullptr || reader->sampleRate <= 0.0 || reader->lengthInSamples <= 0)
-        return false;
+        return nullptr;
 
     if (file.hasFileExtension ("mp3"))
-        reader = std::make_unique<Mp3Reader> (std::move (reader), file);
+        reader = std::make_unique<Mp3Reader> (std::move (reader), file, shouldStop);
+
+    if (shouldStop())
+        return nullptr;
+
+    return reader;
+}
+
+bool Player::load (std::unique_ptr<juce::AudioFormatReader> reader)
+{
+    unload();
+
+    if (reader == nullptr)
+        return false;
 
     const auto sampleRate = reader->sampleRate;
     length = (double) reader->lengthInSamples / sampleRate;
     readerSource = std::make_unique<juce::AudioFormatReaderSource> (reader.release(), true);
     transport.setSource (readerSource.get(), 65536, &readAheadThread, sampleRate);
     return true;
+}
+
+void Player::unload()
+{
+    pause();   // fades out, so changing track doesn't click
+    transport.setSource (nullptr);
+    readerSource.reset();
+    length = 0.0;
 }
 
 void Player::play()

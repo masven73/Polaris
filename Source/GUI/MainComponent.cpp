@@ -55,7 +55,7 @@ MainComponent::MainComponent()
 
     previousButton.onClick = [this] { playPrevious(); };
     playButton.onClick     = [this] { togglePlay(); };
-    stopButton.onClick     = [this] { player.stop(); updateControls(); };
+    stopButton.onClick     = [this] { cancelOpening(); player.stop(); updateControls(); };
     nextButton.onClick     = [this] { playNext(); };
     addButton.onClick      = [this] { chooseFiles(); };
 
@@ -115,62 +115,100 @@ void MainComponent::addFoundFiles (const juce::Array<juce::File>& files, bool st
     playlist.add (files);
     playlistView.refresh();
 
-    if (! files.isEmpty() && (startPlaying || ! player.isLoaded()))
+    if (! files.isEmpty() && (startPlaying || ! (player.isLoaded() || isOpening)))
         playTrack (firstNew);
 
     updateControls();
 }
 
-bool MainComponent::playTrack (int index)
+// Opens the track in the background, since that can take a while for MP3s and on slow drives, then plays it.
+// If it can't be opened, the next one (skipDirection 1) or previous one (-1) is tried.
+void MainComponent::playTrack (int index, int skipDirection)
 {
     if (! playlist.isValidIndex (index))
-        return false;
+        return;
 
-    const auto file = playlist.getTrack (index).file;
-    const auto isOpen = player.load (file);
-
+    cancelOpening();
+    player.unload();
     playlist.setCurrent (index);
-    playlist.setFailed (index, ! isOpen);
-    loadedFile = isOpen ? file : juce::File();
+    loadedFile = playlist.getTrack (index).file;
+    isOpening = true;
+    openingStart = juce::Time::getMillisecondCounter();
 
-    if (isOpen)
-        player.play();
+    fileOpener.addJob ([this, file = loadedFile, number = openingNumber, skipDirection,
+                        safeThis = juce::Component::SafePointer<MainComponent> (this)]
+    {
+        const auto* job = juce::ThreadPoolJob::getCurrentThreadPoolJob();
+
+        // Shared, since a message must be copyable
+        const auto reader = std::make_shared<std::unique_ptr<juce::AudioFormatReader>> (
+            player.open (file, [job] { return job->shouldExit(); }));
+
+        juce::MessageManager::callAsync ([safeThis, reader, number, skipDirection]
+        {
+            if (safeThis != nullptr && safeThis->openingNumber == number)
+                safeThis->trackOpened (std::move (*reader), skipDirection);
+        });
+    });
 
     playlistView.refresh();
     playlistView.showRow (index);
     updateControls();
-    return isOpen;
 }
 
-// Files that can't be opened are skipped
+void MainComponent::trackOpened (std::unique_ptr<juce::AudioFormatReader> reader, int skipDirection)
+{
+    isOpening = false;
+
+    const auto isLoaded = player.load (std::move (reader));
+    playlist.setFailed (playlist.getCurrent(), ! isLoaded);   // still the same track: removing it cancels the opening
+    playlistView.refresh();
+
+    if (isLoaded)
+        player.play();
+    else if (skipDirection > 0)
+        playNext();
+    else if (skipDirection < 0)
+        playPrevious();
+
+    updateControls();
+}
+
+void MainComponent::cancelOpening()
+{
+    isOpening = false;
+    ++openingNumber;
+    fileOpener.removeAllJobs (true, 0);   // without waiting for the one that is running
+}
+
 void MainComponent::playNext()
 {
-    for (int index = playlist.getNext(); index >= 0; index = playlist.getNext())
-        if (playTrack (index))
-            return;
+    playTrack (playlist.getNext(), 1);
 }
 
 // Goes to the start of the track first, like most players, if it has played for a while
 void MainComponent::playPrevious()
 {
     if (player.getPosition() > 3.0 || playlist.getPrevious() < 0)
-    {
         player.setPosition (0.0);
-        updateControls();
-        return;
-    }
+    else
+        playTrack (playlist.getPrevious(), -1);
 
-    for (int index = playlist.getPrevious(); index >= 0; index = playlist.getPrevious())
-        if (playTrack (index))
-            return;
+    updateControls();
 }
 
 void MainComponent::togglePlay()
 {
-    if (player.isPlaying())
+    const auto current = playlist.getCurrent();
+
+    if (isOpening)
+        cancelOpening();
+    else if (player.isPlaying())
         player.pause();
     else if (player.isLoaded())
         player.play();
+    else if (current >= 0 && ! playlist.getTrack (current).failed)
+        playTrack (current);   // opening it was cancelled
     else
         playTrack (juce::jmax (0, playlistView.getSelectedRow()));
 
@@ -189,6 +227,10 @@ void MainComponent::removeTracks (const juce::SparseSet<int>& rows)
     const auto toRemove = rows;   // clearing the selection may change the original
     playlistView.clearSelection();
     playlist.remove (toRemove);
+
+    if (isOpening && playlist.getCurrent() < 0)
+        cancelOpening();
+
     playlistView.refresh();
     updateControls();
 }
@@ -228,6 +270,10 @@ void MainComponent::timerCallback()
 // Shows the player's state. Labels, sliders and buttons only repaint when something has changed.
 void MainComponent::updateControls()
 {
+    // Tracks usually open at once: then keep showing the old one until the new one is there, without a flicker
+    if (isOpening && juce::Time::getMillisecondCounter() - openingStart < 300)
+        return;
+
     const auto isLoaded = player.isLoaded();
     const auto length = player.getLength();
 
@@ -243,16 +289,17 @@ void MainComponent::updateControls()
     // Not for short searches, where it would only flicker
     const auto showSearch = numSearches > 0 && juce::Time::getMillisecondCounter() - searchStart > 300;
 
-    title.setText (isLoaded ? loadedFile.getFileNameWithoutExtension() : juce::String ("Polaris"), juce::dontSendNotification);
+    title.setText (isLoaded || isOpening ? loadedFile.getFileNameWithoutExtension() : juce::String ("Polaris"), juce::dontSendNotification);
     info.setText (deviceError.isNotEmpty() ? "No sound: " + deviceError
                                            : showSearch ? juce::String ("Looking for audio files...")
+                                           : isOpening ? juce::String ("Opening...")
                                            : isLoaded ? loadedFile.getParentDirectory().getFullPathName()
                                                       : juce::String ("Nothing playing"),
                   juce::dontSendNotification);
 
-    playButton.setIcon (player.isPlaying() ? IconButton::Icon::pause : IconButton::Icon::play);
+    playButton.setIcon (player.isPlaying() || isOpening ? IconButton::Icon::pause : IconButton::Icon::play);
     playButton.setEnabled (isLoaded || playlist.size() > 0);
-    stopButton.setEnabled (isLoaded);
+    stopButton.setEnabled (isLoaded || isOpening);
     previousButton.setEnabled (isLoaded || playlist.getPrevious() >= 0);
     nextButton.setEnabled (playlist.getNext() >= 0);
 }

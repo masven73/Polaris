@@ -49,8 +49,8 @@ public:
             broken.replaceWithText ("This is not an MP3 file");
 
             Player player;
-            expect (! player.load (folder.getChildFile ("missing.wav")));
-            expect (! player.load (broken));
+            expect (! load (player, folder.getChildFile ("missing.wav")));
+            expect (! load (player, broken));
             expect (! player.isLoaded());
             player.play();
             expect (! player.isPlaying());
@@ -58,12 +58,20 @@ public:
             expect (player.canOpen (folder.getChildFile ("SONG.MP3")));
         }
 
+        beginTest ("Opening an MP3 can be stopped while its length is looked up");
+        {
+            Player player;
+            int calls = 0;
+            expect (player.open (findTestData ("tone-vbr.mp3"), [&calls] { return ++calls > 10; }) == nullptr);
+            expect (calls < 15);   // it stopped there, and didn't read on
+        }
+
         beginTest ("Volume");
         {
             Player player;
             player.getAudioSource().prepareToPlay (blockSize, outputRate);
             player.setVolume (0.5f);
-            expect (player.load (wav));
+            expect (load (player, wav));
             player.play();
             pull (player, 0.1);
             expectWithinAbsoluteError (pull (player, 0.3).peak, 0.125f, 0.01f);
@@ -79,6 +87,11 @@ private:
 
     struct Measurement { double frequency; float peak; };
 
+    static bool load (Player& player, const juce::File& file)
+    {
+        return player.load (player.open (file, [] { return false; }));
+    }
+
     void testFormat (const juce::String& formatName, const juce::File& file)
     {
         beginTest (formatName);
@@ -88,7 +101,7 @@ private:
         player.setVolume (1.0f);
 
         expect (player.canOpen (file));
-        expect (player.load (file), "Can't open " + file.getFullPathName());
+        expect (load (player, file), "Can't open " + file.getFullPathName());
         expectWithinAbsoluteError (player.getLength(), toneSeconds, 0.1);   // MP3 adds a little silence
 
         player.play();

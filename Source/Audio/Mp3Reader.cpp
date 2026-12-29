@@ -56,7 +56,7 @@ namespace
     struct FrameCount { juce::int64 frames = 0; int samplesPerFrame = 0; };
 
     // From the Xing/Info header if there is one; otherwise by stepping through the whole file
-    FrameCount countFrames (const juce::File& file)
+    FrameCount countFrames (const juce::File& file, const std::function<bool()>& shouldStop)
     {
         juce::FileInputStream fileStream (file);
 
@@ -72,7 +72,7 @@ namespace
 
         for (;; ++position)
         {
-            if (position > end)
+            if (position > end || shouldStop())
                 return {};
 
             first = readHeader (in, position);
@@ -94,6 +94,9 @@ namespace
 
         while (position <= end)
         {
+            if (shouldStop())
+                return {};
+
             const auto header = readHeader (in, position);
 
             if (header.isSameKind (first))
@@ -112,7 +115,8 @@ namespace
 }
 
 //==============================================================================
-Mp3Reader::Mp3Reader (std::unique_ptr<juce::AudioFormatReader> juceReader, const juce::File& file)
+Mp3Reader::Mp3Reader (std::unique_ptr<juce::AudioFormatReader> juceReader, const juce::File& file,
+                      const std::function<bool()>& shouldStop)
     : juce::AudioFormatReader (nullptr, juceReader->getFormatName()),
       source (std::move (juceReader))
 {
@@ -123,7 +127,7 @@ Mp3Reader::Mp3Reader (std::unique_ptr<juce::AudioFormatReader> juceReader, const
     lengthInSamples       = source->lengthInSamples;
     metadataValues        = source->metadataValues;
 
-    if (const auto count = countFrames (file); count.frames > 0)
+    if (const auto count = countFrames (file, shouldStop); count.frames > 0)
     {
         hasShortFrames = count.samplesPerFrame == 576;
         lengthInSamples = count.frames * count.samplesPerFrame;

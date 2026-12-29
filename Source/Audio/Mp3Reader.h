@@ -12,7 +12,9 @@
 class Mp3Reader : public juce::AudioFormatReader
 {
 public:
-    Mp3Reader (std::unique_ptr<juce::AudioFormatReader> juceReader, const juce::File& file);
+    // Without a Xing/Info header this reads the whole file, unless shouldStop returns true: then the length is wrong
+    Mp3Reader (std::unique_ptr<juce::AudioFormatReader> juceReader, const juce::File& file,
+               const std::function<bool()>& shouldStop = [] { return false; });
 
     bool readSamples (int* const* destChannels, int numDestChannels, int startOffsetInDestBuffer,
                       juce::int64 startSampleInFile, int numSamples) override;

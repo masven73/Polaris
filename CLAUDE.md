@@ -6,7 +6,8 @@ Simple audio player for Windows (C++17, JUCE 9.0.6). README.md has the user guid
 
 - `Source/Main.cpp`: application and window; one running instance, which takes over files opened from Explorer.
 - `Source/Playlist`: the list and the current track. No sound, no GUI.
-- `Source/FileSearch`: finds the audio files in folders. `MainComponent` runs it on a background thread.
+- `Source/FileSearch`: finds the audio files in folders. `MainComponent` runs it, and `Player::open`, on background
+  threads, so slow drives do not freeze the window.
 - `Source/Audio/Player`: opens and plays one file. Doesn't open the sound card, so the tests can pull its output.
 - `Source/Audio/Mp3Reader`: corrects the length and seeking of JUCE's MP3 reader (see its header for why).
 - `Source/GUI/`: `MainComponent` connects everything and owns the sound card; `PlaylistView`, `IconButton`,

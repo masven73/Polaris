@@ -5,7 +5,7 @@
 
 //==============================================================================
 // Plays one audio file at a time. Doesn't open the sound card itself: whoever owns it pulls the sound
-// from getAudioSource(). All methods are for the message thread.
+// from getAudioSource(). All methods are for the message thread, except canOpen and open.
 class Player
 {
 public:
@@ -17,8 +17,13 @@ public:
     bool canOpen (const juce::File& file) const;    // by file extension only
     juce::String getWildcard() const                { return formatManager.getWildcardForAllFormats(); }
 
-    // Opens a file, stopped at its start. Returns false if it can't be read; then nothing is loaded.
-    bool load (const juce::File& file);
+    // Opens a file for load(). Returns nullptr if it can't be read, or if shouldStop returned true. Can take long
+    // (some MP3s are read to the end to find their length), so call it on a background thread.
+    std::unique_ptr<juce::AudioFormatReader> open (const juce::File& file, const std::function<bool()>& shouldStop);
+
+    // Loads an opened file, stopped at its start. Returns false if it is nullptr; then nothing is loaded.
+    bool load (std::unique_ptr<juce::AudioFormatReader> reader);
+    void unload();
     bool isLoaded() const noexcept                  { return readerSource != nullptr; }
 
     void play();

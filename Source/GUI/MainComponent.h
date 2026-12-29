@@ -33,7 +33,9 @@ private:
     void timerCallback() override;
 
     void addFoundFiles (const juce::Array<juce::File>& files, bool startPlaying);
-    bool playTrack (int index);
+    void playTrack (int index, int skipDirection = 0);
+    void trackOpened (std::unique_ptr<juce::AudioFormatReader> reader, int skipDirection);
+    void cancelOpening();
     void playNext();
     void playPrevious();
     void togglePlay();
@@ -67,7 +69,13 @@ private:
 
     int numSearches = 0;            // searches for files that haven't finished
     juce::uint32 searchStart = 0;   // when the first of them started, in milliseconds
-    juce::ThreadPool fileSearch { 1 };   // last, so it stops before the members it uses are deleted
+
+    bool isOpening = false;         // the current track is being opened, and will then play
+    int openingNumber = 0;          // counts them, to recognise results that aren't wanted any more
+    juce::uint32 openingStart = 0;  // in milliseconds
+
+    // Last, so they stop before the members they use are deleted
+    juce::ThreadPool fileSearch { 1 }, fileOpener { 1 };
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MainComponent)
 };
