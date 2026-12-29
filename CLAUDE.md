@@ -4,7 +4,8 @@ Simple audio player for Windows (C++17, JUCE 9.0.6). README.md has the user guid
 
 ## Code structure
 
-- `Source/Main.cpp`: application and window; one running instance, which takes over files opened from Explorer.
+- `Source/Main.cpp`: application and window.
+- `Source/SingleInstance`: one running instance, which gets the files of others that are started (by Explorer).
 - `Source/Playlist`: the list and the current track. No sound, no GUI.
 - `Source/FileSearch`: finds the audio files in folders. `MainComponent` runs it, and `Player::open`, on background
   threads, so slow drives do not freeze the window.
@@ -16,6 +17,9 @@ Simple audio player for Windows (C++17, JUCE 9.0.6). README.md has the user guid
   the script instead of editing the .ico.
 - `Install.ps1`: installs the Release build for the current user and registers its file types. A new audio format
   must be added to its `$types`.
+- `MakeRelease.ps1`: packs the Release build and its licences in `bin\Releases`, for a GitHub release (tag `vX.Y.Z`). The version
+  is in `Source/Main.cpp`. New third-party code needs its licence in the script.
+- `docs/screenshot.png`: for the README, with made-up tracks.
 - `Polaris.props`: settings and JUCE flags shared by the projects: `Polaris` (static library with the code and JUCE),
   `Polaris_App` and `Polaris_Tests`.
 - `Tests/`: `juce::UnitTest`s. `Tests/Data` has generated MP3 tones, since JUCE can't write MP3.

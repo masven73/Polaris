@@ -43,6 +43,7 @@
     <ClCompile Include="Tests\FileSearchTests.cpp" />
     <ClCompile Include="Tests\PlayerTests.cpp" />
     <ClCompile Include="Tests\PlaylistTests.cpp" />
+    <ClCompile Include="Tests\SingleInstanceTests.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="Polaris.vcxproj">

@@ -1,5 +1,6 @@
 #include "GUI/DarkLookAndFeel.h"
 #include "GUI/MainComponent.h"
+#include "SingleInstance.h"
 
 #define NOMINMAX
 #include <windows.h>
@@ -59,24 +60,23 @@ private:
 
 //==============================================================================
 class PolarisApplication : public juce::JUCEApplication,
-                           private juce::ActionListener,
                            private juce::Timer
 {
 public:
     const juce::String getApplicationName() override       { return "Polaris"; }
     const juce::String getApplicationVersion() override    { return "0.1.0"; }
 
-    // Only one instance runs, but that is arranged here: JUCE's own way passes on the command line as it was typed,
-    // and then file names without a full path are looked for in the running instance's folder.
-    bool moreThanOneInstanceAllowed() override             { return true; }
+    bool moreThanOneInstanceAllowed() override             { return true; }   // SingleInstance takes care of it
 
     void initialise (const juce::String&) override
     {
         const auto paths = getPathsFromCommandLine();
 
-        if (! instanceLock.enter (0))
+        instance = std::make_unique<SingleInstance> ("Polaris", [this] (const juce::StringArray& files) { filesReceived (files); });
+
+        if (! instance->isFirst())
         {
-            juce::MessageManager::broadcastMessage (messageStart + paths.joinIntoString ("\n"));
+            instance->sendToFirst (paths);
             quit();
             return;
         }
@@ -84,12 +84,11 @@ public:
         juce::LookAndFeel::setDefaultLookAndFeel (&lookAndFeel);
         window = std::make_unique<MainWindow>();
         openFiles (paths);
-        juce::MessageManager::getInstance()->registerBroadcastListener (this);
     }
 
     void shutdown() override
     {
-        juce::MessageManager::getInstance()->deregisterBroadcastListener (this);
+        instance.reset();
         stopTimer();
         window.reset();
         juce::LookAndFeel::setDefaultLookAndFeel (nullptr);
@@ -107,13 +106,10 @@ private:
         return paths;
     }
 
-    // Files opened while Polaris is running arrive here, from the other instance. All JUCE apps get each other's messages.
-    void actionListenerCallback (const juce::String& message) override
+    // Files opened while Polaris is running arrive here, from the other instance
+    void filesReceived (const juce::StringArray& paths)
     {
-        if (! message.startsWith (messageStart))
-            return;
-
-        openFiles (juce::StringArray::fromLines (message.substring (messageStart.length())));
+        openFiles (paths);
         window->toFront (true);
     }
 
@@ -147,9 +143,8 @@ private:
         window->getMainComponent().addFiles (paths, true);
     }
 
-    const juce::String messageStart { "Polaris/open\n" };
-    juce::InterProcessLock instanceLock { "Polaris" };
     DarkLookAndFeel lookAndFeel;
+    std::unique_ptr<SingleInstance> instance;
     std::unique_ptr<MainWindow> window;
     std::vector<juce::StringArray> filesToOpen;
 };
