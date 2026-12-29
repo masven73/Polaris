@@ -12,6 +12,8 @@ Simple audio player for Windows (C++17, JUCE 9.0.6). README.md has the user guid
   `DarkLookAndFeel` (Northlight's colours).
 - `Resources/`: the app icon (`Polaris.ico`, compiled in by `Polaris.rc`), drawn by `MakeIcon.ps1`: edit and rerun
   the script instead of editing the .ico.
+- `Install.ps1`: installs the Release build for the current user and registers its file types. A new audio format
+  must be added to its `$types`.
 - `Polaris.props`: settings and JUCE flags shared by the projects: `Polaris` (static library with the code and JUCE),
   `Polaris_App` and `Polaris_Tests`.
 - `Tests/`: `juce::UnitTest`s. `Tests/Data` has generated MP3 tones, since JUCE can't write MP3.

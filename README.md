@@ -26,4 +26,16 @@ Open `Polaris.slnx` in Visual Studio 2026 with the C++ desktop workload, or:
 
 The app is `bin\<Config>\Polaris.exe`, the unit tests `bin\<Config>\Tests\Polaris_Tests.exe`.
 
+## Installing
+
+Build Release, close Polaris and run this in the project folder (again to update):
+
+    powershell -ExecutionPolicy Bypass -File Install.ps1
+
+It installs for the current user, in `%LOCALAPPDATA%\Programs\Polaris`, with a Start menu shortcut, and adds Polaris to
+"Open with" for all the formats it plays. To make it the default player, choose the file types in
+**Settings > Apps > Default apps > Polaris**. Uninstall it in **Settings > Apps > Installed apps**.
+
+## Licence of JUCE
+
 JUCE is included in `JUCE/`, under its own licence (AGPLv3 or commercial, see `JUCE/LICENSE.md`).
