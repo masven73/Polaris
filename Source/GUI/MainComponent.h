@@ -15,7 +15,7 @@ public:
     MainComponent();
     ~MainComponent() override;
 
-    // Adds files, and the audio files in folders, to the playlist. Starts the first one if startPlaying
+    // Adds files, and the audio files in folders and playlist files, to the playlist. Starts the first one if startPlaying
     // is true or nothing is loaded yet. Returns at once: the files appear when they have been found.
     void addFiles (const juce::StringArray& paths, bool startPlaying);
 
@@ -42,6 +42,7 @@ private:
     void seekBy (double seconds);
     void removeTracks (const juce::SparseSet<int>& rows);
     void chooseFiles();
+    void savePlaylist();
     void setDragHighlight (bool shouldShow);
     void updateControls();
 
@@ -57,7 +58,7 @@ private:
     IconButton playButton     { "Play / pause (Space)", IconButton::Icon::play };
     IconButton stopButton     { "Stop", IconButton::Icon::stop };
     IconButton nextButton     { "Next", IconButton::Icon::next };
-    juce::TextButton addButton { "Add files..." };
+    juce::TextButton addButton { "Add files..." }, saveButton { "Save..." };
     PlaylistView playlistView { playlist };
     juce::TooltipWindow tooltips { this };
 

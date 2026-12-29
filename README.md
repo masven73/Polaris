@@ -1,6 +1,7 @@
 # Polaris
 
-A simple audio player for Windows, built with C++ and [JUCE](https://juce.com). Plays MP3, WAV, Ogg Vorbis, Opus, FLAC and AIFF.
+A simple audio player for Windows, built with C++ and [JUCE](https://juce.com). Plays MP3, WAV, Ogg Vorbis, Opus, FLAC and AIFF, and
+opens and saves M3U playlists.
 
 ![Polaris playing an album](docs/screenshot.png)
 
@@ -22,6 +23,10 @@ The app isn't code-signed, so Windows SmartScreen may warn the first time: choos
 ## Using it
 
 - Add music with **Add files...**, or drop files and folders on the window.
+- Playlists (`.m3u`, `.m3u8`) are added the same way. Missing files and internet radio are left out, and so are playlists
+  inside a folder you add, since their tracks are usually there too.
+- **Save...** saves the list as a playlist. Tracks in the same folder, or below it, get relative paths, so you can move the
+  folder with the playlist in it.
 - Double-click a track to play it. The next one starts by itself; files that can't be played are skipped.
 - **Previous** goes to the start of the track first, if more than 3 seconds have played.
 
@@ -32,6 +37,7 @@ The app isn't code-signed, so Windows SmartScreen may warn the first time: choos
 | Enter | Play the selected track |
 | Delete | Remove the selected tracks from the list (never from the disk) |
 | Ctrl+O | Add files |
+| Ctrl+S | Save the list as a playlist |
 
 Files can also be given on the command line or opened with "Open with" in Explorer; a running Polaris takes them over. Several files
 opened at once are added sorted by name, and the first one plays.

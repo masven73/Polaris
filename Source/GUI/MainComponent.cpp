@@ -1,6 +1,7 @@
 #include "GUI/MainComponent.h"
 #include "GUI/DarkLookAndFeel.h"
 #include "FileSearch.h"
+#include "PlaylistFile.h"
 
 namespace
 {
@@ -13,6 +14,11 @@ namespace
 
         return hours > 0 ? juce::String (hours) + ":" + juce::String (minutes).paddedLeft ('0', 2) + ":" + secondsText
                          : juce::String (minutes) + ":" + secondsText;
+    }
+
+    void showSaveError (const juce::String& message)
+    {
+        juce::AlertWindow::showMessageBoxAsync (juce::MessageBoxIconType::WarningIcon, "The playlist wasn't saved", message);
     }
 }
 
@@ -52,19 +58,22 @@ MainComponent::MainComponent()
     seekBar.setWantsKeyboardFocus (false);
     volume.setWantsKeyboardFocus (false);
     addButton.setWantsKeyboardFocus (false);
+    saveButton.setWantsKeyboardFocus (false);
+    saveButton.setTooltip ("Save the list as a playlist (Ctrl+S)");
 
     previousButton.onClick = [this] { playPrevious(); };
     playButton.onClick     = [this] { togglePlay(); };
     stopButton.onClick     = [this] { cancelOpening(); player.stop(); updateControls(); };
     nextButton.onClick     = [this] { playNext(); };
     addButton.onClick      = [this] { chooseFiles(); };
+    saveButton.onClick     = [this] { savePlaylist(); };
 
     playlistView.onPlay   = [this] (int row) { playTrack (row); };
     playlistView.onRemove = [this] (const juce::SparseSet<int>& rows) { removeTracks (rows); };
 
     for (auto* child : std::initializer_list<juce::Component*> { &title, &info, &positionText, &seekBar, &lengthText,
                                                                  &previousButton, &playButton, &stopButton, &nextButton,
-                                                                 &volumeText, &volume, &addButton, &playlistView })
+                                                                 &volumeText, &volume, &addButton, &saveButton, &playlistView })
         addAndMakeVisible (child);
 
     setWantsKeyboardFocus (true);
@@ -237,8 +246,8 @@ void MainComponent::removeTracks (const juce::SparseSet<int>& rows)
 
 void MainComponent::chooseFiles()
 {
-    chooser = std::make_unique<juce::FileChooser> ("Add audio files", juce::File::getSpecialLocation (juce::File::userMusicDirectory),
-                                                   player.getWildcard());
+    chooser = std::make_unique<juce::FileChooser> ("Add audio files or playlists", juce::File::getSpecialLocation (juce::File::userMusicDirectory),
+                                                   player.getWildcard() + ";" + PlaylistFile::wildcard);
 
     chooser->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles
                               | juce::FileBrowserComponent::canSelectMultipleItems,
@@ -250,6 +259,37 @@ void MainComponent::chooseFiles()
                                   paths.add (file.getFullPathName());
 
                               addFiles (paths, false);
+                          });
+}
+
+void MainComponent::savePlaylist()
+{
+    if (playlist.size() == 0)
+        return;
+
+    // The dialog adds the extension of this name to the one that is typed
+    chooser = std::make_unique<juce::FileChooser> ("Save playlist", juce::File::getSpecialLocation (juce::File::userMusicDirectory)
+                                                                        .getChildFile ("Playlist.m3u8"),
+                                                   PlaylistFile::wildcard);
+
+    chooser->launchAsync (juce::FileBrowserComponent::saveMode | juce::FileBrowserComponent::canSelectFiles
+                              | juce::FileBrowserComponent::warnAboutOverwriting,
+                          [this] (const juce::FileChooser& fc)
+                          {
+                              const auto file = fc.getResult();
+
+                              if (file == juce::File())
+                                  return;
+
+                              juce::Array<juce::File> tracks;
+
+                              for (int i = 0; i < playlist.size(); ++i)
+                                  tracks.add (playlist.getTrack (i).file);
+
+                              if (! PlaylistFile::isPlaylist (file))
+                                  showSaveError (file.getFileName() + " isn't a playlist name: it must end with .m3u8 or .m3u.");
+                              else if (! PlaylistFile::write (file, tracks))
+                                  showSaveError ("Couldn't write " + file.getFullPathName());
                           });
 }
 
@@ -302,6 +342,7 @@ void MainComponent::updateControls()
     stopButton.setEnabled (isLoaded || isOpening);
     previousButton.setEnabled (isLoaded || playlist.getPrevious() >= 0);
     nextButton.setEnabled (playlist.getNext() >= 0);
+    saveButton.setEnabled (playlist.size() > 0);
 }
 
 //==============================================================================
@@ -314,6 +355,12 @@ bool MainComponent::keyPressed (const juce::KeyPress& key)
     if (key == juce::KeyPress ('o', juce::ModifierKeys::ctrlModifier, 0))
     {
         chooseFiles();
+        return true;
+    }
+
+    if (key == juce::KeyPress ('s', juce::ModifierKeys::ctrlModifier, 0))
+    {
+        savePlaylist();
         return true;
     }
 
@@ -373,6 +420,8 @@ void MainComponent::resized()
         controls.removeFromLeft (8);
     }
 
+    saveButton.setBounds (controls.removeFromRight (64).withSizeKeepingCentre (64, 28));
+    controls.removeFromRight (8);
     addButton.setBounds (controls.removeFromRight (90).withSizeKeepingCentre (90, 28));
     controls.removeFromRight (10);
     volume.setBounds (controls.removeFromRight (juce::jmin (130, controls.getWidth() - 60)));

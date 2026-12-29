@@ -1,5 +1,5 @@
 # Installs Polaris for the current user (no administrator rights needed): copies Polaris.exe to
-# %LOCALAPPDATA%\Programs\Polaris, adds it to the Start menu and to Settings > Apps, and registers it for audio files.
+# %LOCALAPPDATA%\Programs\Polaris, adds it to the Start menu and to Settings > Apps, and registers it for audio files and playlists.
 # Close Polaris first, then run it in the folder of the unzipped download, or in the repository root after building Release:
 #   powershell -ExecutionPolicy Bypass -File Install.ps1
 # Run it again to update. Uninstall in Settings > Apps, or with -Uninstall.
@@ -27,6 +27,8 @@ $types = [ordered] @{
     '.opus' = 'Opus audio'
     '.aif'  = 'AIFF audio'
     '.aiff' = 'AIFF audio'
+    '.m3u'  = 'M3U playlist'
+    '.m3u8' = 'M3U playlist'
 }
 
 function Set-Value ([string] $key, [string] $name, $value)

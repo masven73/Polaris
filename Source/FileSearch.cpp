@@ -1,4 +1,5 @@
 #include "FileSearch.h"
+#include "PlaylistFile.h"
 #include <algorithm>
 
 juce::Array<juce::File> findFiles (const juce::StringArray& paths,
@@ -13,6 +14,20 @@ juce::Array<juce::File> findFiles (const juce::StringArray& paths,
             return {};
 
         const auto file = juce::File::getCurrentWorkingDirectory().getChildFile (path);
+
+        if (PlaylistFile::isPlaylist (file) && file.existsAsFile())
+        {
+            for (const auto& track : PlaylistFile::read (file))
+            {
+                if (shouldStop())
+                    return {};
+
+                if (canOpen (track) && track.existsAsFile())
+                    files.add (track);
+            }
+
+            continue;
+        }
 
         if (! file.isDirectory())
         {
