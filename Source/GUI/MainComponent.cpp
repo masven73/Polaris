@@ -1,5 +1,6 @@
 #include "GUI/MainComponent.h"
 #include "GUI/DarkLookAndFeel.h"
+#include "FileSearch.h"
 
 namespace
 {
@@ -85,26 +86,30 @@ MainComponent::~MainComponent()
 }
 
 //==============================================================================
+// The files are looked up in the background, since folders can be large or on a slow drive. One at a time,
+// so they end up in the list in the order they were added.
 void MainComponent::addFiles (const juce::StringArray& paths, bool startPlaying)
 {
-    juce::Array<juce::File> files;
+    if (numSearches++ == 0)
+        searchStart = juce::Time::getMillisecondCounter();
 
-    for (const auto& path : paths)
+    fileSearch.addJob ([this, paths, startPlaying, safeThis = juce::Component::SafePointer<MainComponent> (this)]
     {
-        const auto file = juce::File::getCurrentWorkingDirectory().getChildFile (path);
+        const auto* job = juce::ThreadPoolJob::getCurrentThreadPoolJob();
+        const auto files = findFiles (paths, [this] (const juce::File& f) { return player.canOpen (f); },
+                                             [job] { return job->shouldExit(); });
 
-        if (file.isDirectory())
+        juce::MessageManager::callAsync ([safeThis, files, startPlaying]
         {
-            auto found = file.findChildFiles (juce::File::findFiles, true);
-            found.removeIf ([this] (const juce::File& f) { return ! player.canOpen (f); });
-            found.sort();   // by path, with numbers in counting order
-            files.addArray (found);
-        }
-        else if (player.canOpen (file))
-        {
-            files.add (file);
-        }
-    }
+            if (safeThis != nullptr)
+                safeThis->addFoundFiles (files, startPlaying);
+        });
+    });
+}
+
+void MainComponent::addFoundFiles (const juce::Array<juce::File>& files, bool startPlaying)
+{
+    --numSearches;
 
     const auto firstNew = playlist.size();
     playlist.add (files);
@@ -235,8 +240,12 @@ void MainComponent::updateControls()
     positionText.setText (toTimeText (seekBar.getValue()), juce::dontSendNotification);
     lengthText.setText (toTimeText (length), juce::dontSendNotification);
 
+    // Not for short searches, where it would only flicker
+    const auto showSearch = numSearches > 0 && juce::Time::getMillisecondCounter() - searchStart > 300;
+
     title.setText (isLoaded ? loadedFile.getFileNameWithoutExtension() : juce::String ("Polaris"), juce::dontSendNotification);
     info.setText (deviceError.isNotEmpty() ? "No sound: " + deviceError
+                                           : showSearch ? juce::String ("Looking for audio files...")
                                            : isLoaded ? loadedFile.getParentDirectory().getFullPathName()
                                                       : juce::String ("Nothing playing"),
                   juce::dontSendNotification);

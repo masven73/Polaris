@@ -16,7 +16,7 @@ public:
     ~MainComponent() override;
 
     // Adds files, and the audio files in folders, to the playlist. Starts the first one if startPlaying
-    // is true or nothing is loaded yet.
+    // is true or nothing is loaded yet. Returns at once: the files appear when they have been found.
     void addFiles (const juce::StringArray& paths, bool startPlaying);
 
     void paint (juce::Graphics&) override;
@@ -32,6 +32,7 @@ public:
 private:
     void timerCallback() override;
 
+    void addFoundFiles (const juce::Array<juce::File>& files, bool startPlaying);
     bool playTrack (int index);
     void playNext();
     void playPrevious();
@@ -63,6 +64,10 @@ private:
     juce::String deviceError;
     bool isSeeking = false;
     bool dragHighlight = false;
+
+    int numSearches = 0;            // searches for files that haven't finished
+    juce::uint32 searchStart = 0;   // when the first of them started, in milliseconds
+    juce::ThreadPool fileSearch { 1 };   // last, so it stops before the members it uses are deleted
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MainComponent)
 };

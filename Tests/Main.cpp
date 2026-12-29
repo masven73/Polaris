@@ -1,7 +1,7 @@
 // Polaris unit tests: runs every juce::UnitTest in this project. Exit code 0 = all passed.
 //
 // Run:  bin\<Config>\Tests\Polaris_Tests.exe           all tests
-//       bin\<Config>\Tests\Polaris_Tests.exe Player    only the tests in one category (Player, Playlist)
+//       bin\<Config>\Tests\Polaris_Tests.exe Player    only the tests in one category (FileSearch, Player, Playlist)
 
 #include <juce_events/juce_events.h>
 #include <iostream>

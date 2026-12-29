@@ -36,6 +36,8 @@
     <OutDir>$(IntDir)</OutDir>
   </PropertyGroup>
   <ItemGroup>
+    <ClCompile Include="Source\FileSearch.cpp" />
+    <ClInclude Include="Source\FileSearch.h" />
     <ClCompile Include="Source\Playlist.cpp" />
     <ClInclude Include="Source\Playlist.h" />
     <ClCompile Include="Source\Audio\Mp3Reader.cpp" />

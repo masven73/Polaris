@@ -40,6 +40,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="Tests\Main.cpp" />
+    <ClCompile Include="Tests\FileSearchTests.cpp" />
     <ClCompile Include="Tests\PlayerTests.cpp" />
     <ClCompile Include="Tests\PlaylistTests.cpp" />
   </ItemGroup>
