@@ -1,6 +1,6 @@
-# Installs Polaris for the current user (no administrator rights needed): copies the Release build to
+# Installs Polaris for the current user (no administrator rights needed): copies Polaris.exe to
 # %LOCALAPPDATA%\Programs\Polaris, adds it to the Start menu and to Settings > Apps, and registers it for audio files.
-# Close Polaris and build Release first, then run from the repository root:
+# Close Polaris first, then run it in the folder of the unzipped download, or in the repository root after building Release:
 #   powershell -ExecutionPolicy Bypass -File Install.ps1
 # Run it again to update. Uninstall in Settings > Apps, or with -Uninstall.
 # Windows only lets the user choose the default player: Settings > Apps > Default apps > Polaris.
@@ -68,7 +68,10 @@ if ($Uninstall)
     return
 }
 
-$build = Join-Path $PSScriptRoot 'bin\Release\Polaris.exe'
+if ($PSScriptRoot -eq $folder) { throw 'This is the installed copy: run Install.ps1 from the download or the repository.' }
+
+$build = Join-Path $PSScriptRoot 'Polaris.exe'   # in the download
+if (! (Test-Path $build)) { $build = Join-Path $PSScriptRoot 'bin\Release\Polaris.exe' }
 if (! (Test-Path $build)) { throw "$build is missing: build Release first." }
 
 New-Item $folder -ItemType Directory -Force | Out-Null

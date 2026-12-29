@@ -2,6 +2,23 @@
 
 A simple audio player for Windows, built with C++ and [JUCE](https://juce.com). Plays MP3, WAV, Ogg Vorbis, Opus, FLAC and AIFF.
 
+![Polaris playing an album](docs/screenshot.png)
+
+## Download
+
+Get `Polaris-<version>-Windows.zip` from the [Releases page](https://github.com/masven73/Polaris/releases) and unzip it.
+It needs 64-bit Windows 10 or 11. Run `Polaris.exe` as it is, or install it: open a terminal in the unzipped folder
+(right-click it, **Open in Terminal**) and run
+
+    powershell -ExecutionPolicy Bypass -File Install.ps1
+
+This installs Polaris for the current user, in `%LOCALAPPDATA%\Programs\Polaris`, with a Start menu shortcut, and adds it
+to "Open with" for all the formats it plays. To make it the default player, choose the file types in
+**Settings > Apps > Default apps > Polaris**. To update, close Polaris and do the same with the new version. Uninstall it
+in **Settings > Apps > Installed apps**.
+
+The app isn't code-signed, so Windows SmartScreen may warn the first time: choose **More info > Run anyway**.
+
 ## Using it
 
 - Add music with **Add files...**, or drop files and folders on the window.
@@ -26,16 +43,8 @@ Open `Polaris.slnx` in Visual Studio 2026 with the C++ desktop workload, or:
     "C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\Bin\MSBuild.exe" Polaris.slnx /m /p:Configuration=Release /p:Platform=x64 /v:minimal /nologo
 
 The app is `bin\<Config>\Polaris.exe`, the unit tests `bin\<Config>\Tests\Polaris_Tests.exe`.
-
-## Installing
-
-Build Release, close Polaris and run this in the project folder (again to update):
-
-    powershell -ExecutionPolicy Bypass -File Install.ps1
-
-It installs for the current user, in `%LOCALAPPDATA%\Programs\Polaris`, with a Start menu shortcut, and adds Polaris to
-"Open with" for all the formats it plays. To make it the default player, choose the file types in
-**Settings > Apps > Default apps > Polaris**. Uninstall it in **Settings > Apps > Installed apps**.
+`Install.ps1` also installs your own Release build, when it is run from the project folder. `MakeRelease.ps1` packs it for the
+Releases page.
 
 ## Licence
 

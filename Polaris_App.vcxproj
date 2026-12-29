@@ -36,6 +36,8 @@
   <ItemDefinitionGroup>
     <Link>
       <SubSystem>Windows</SubSystem>
+      <!-- Only the name of the .pdb in the .exe, not its folder on the computer that built it (%25 is a percent sign) -->
+      <AdditionalOptions>/PDBALTPATH:%25_PDB%25 %(AdditionalOptions)</AdditionalOptions>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
