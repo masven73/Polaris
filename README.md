@@ -37,6 +37,14 @@ It installs for the current user, in `%LOCALAPPDATA%\Programs\Polaris`, with a S
 "Open with" for all the formats it plays. To make it the default player, choose the file types in
 **Settings > Apps > Default apps > Polaris**. Uninstall it in **Settings > Apps > Installed apps**.
 
-## Licence of JUCE
+## Licence
 
-JUCE is included in `JUCE/`, under its own licence (AGPLv3 or commercial, see `JUCE/LICENSE.md`).
+Copyright (C) 2026 masven73
+
+Polaris is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public
+License as published by the Free Software Foundation, version 3 or (at your option) any later version. It is distributed
+in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+FITNESS FOR A PARTICULAR PURPOSE. See [LICENSE](LICENSE) for the full text.
+
+Polaris is built with [JUCE](https://juce.com), which is included in `JUCE/` and used under its AGPLv3 option: see
+[JUCE/LICENSE.md](JUCE/LICENSE.md).
