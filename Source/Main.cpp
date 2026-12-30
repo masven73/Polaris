@@ -64,7 +64,7 @@ class PolarisApplication : public juce::JUCEApplication,
 {
 public:
     const juce::String getApplicationName() override       { return "Polaris"; }
-    const juce::String getApplicationVersion() override    { return "0.2.0"; }
+    const juce::String getApplicationVersion() override    { return "0.3.0"; }
 
     bool moreThanOneInstanceAllowed() override             { return true; }   // SingleInstance takes care of it
 
