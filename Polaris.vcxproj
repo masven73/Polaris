@@ -44,6 +44,8 @@
     <ClInclude Include="Source\SingleInstance.h" />
     <ClCompile Include="Source\Playlist.cpp" />
     <ClInclude Include="Source\Playlist.h" />
+    <ClCompile Include="Source\Audio\LevelMeasurer.cpp" />
+    <ClInclude Include="Source\Audio\LevelMeasurer.h" />
     <ClCompile Include="Source\Audio\Mp3Reader.cpp" />
     <ClInclude Include="Source\Audio\Mp3Reader.h" />
     <ClCompile Include="Source\Audio\Player.cpp" />
@@ -52,6 +54,8 @@
     <ClInclude Include="Source\GUI\MainComponent.h" />
     <ClCompile Include="Source\GUI\PlaylistView.cpp" />
     <ClInclude Include="Source\GUI\PlaylistView.h" />
+    <ClCompile Include="Source\GUI\LevelMeter.cpp" />
+    <ClInclude Include="Source\GUI\LevelMeter.h" />
     <ClCompile Include="Source\GUI\IconButton.cpp" />
     <ClInclude Include="Source\GUI\IconButton.h" />
     <ClInclude Include="Source\GUI\DarkLookAndFeel.h" />

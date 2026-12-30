@@ -71,10 +71,18 @@ public:
             Player player;
             player.getAudioSource().prepareToPlay (blockSize, outputRate);
             player.setVolume (0.5f);
+            pull (player, 0.1);   // silence, as in the app: the very first block glides from full volume to the chosen one
             expect (load (player, wav));
             player.play();
             pull (player, 0.1);
             expectWithinAbsoluteError (pull (player, 0.3).peak, 0.125f, 0.01f);
+
+            // The meter shows what is heard, so it follows the volume and pausing
+            expectWithinAbsoluteError (player.getLevels().getPeak (1), 0.125f, 0.01f);
+            expectWithinAbsoluteError (player.getLevels().getLevel (1), 0.125f / juce::MathConstants<float>::sqrt2, 0.01f);
+            player.pause();
+            pull (player, 1.0);
+            expectWithinAbsoluteError (player.getLevels().getLevel (1), 0.0f, 0.001f);
         }
 
         folder.deleteRecursively();

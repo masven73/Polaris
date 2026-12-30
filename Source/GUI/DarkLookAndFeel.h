@@ -3,7 +3,7 @@
 #include <juce_gui_basics/juce_gui_basics.h>
 
 //==============================================================================
-// Colour palette for the whole GUI (the same as Northlight's)
+// Colour palette for the whole GUI (Northlight's, and warning)
 namespace Theme
 {
     inline const juce::Colour background { 0xff15171c };
@@ -12,6 +12,7 @@ namespace Theme
     inline const juce::Colour text       { 0xffd7dce4 };
     inline const juce::Colour dimText    { 0xff8a93a3 };
     inline const juce::Colour accent     { 0xff3ec8e0 };
+    inline const juce::Colour warning    { 0xffe0b85a };
     inline const juce::Colour error      { 0xffe07a6a };
 }
 

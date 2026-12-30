@@ -2,6 +2,7 @@
 
 #include "Audio/Player.h"
 #include "GUI/IconButton.h"
+#include "GUI/LevelMeter.h"
 #include "GUI/PlaylistView.h"
 #include "Playlist.h"
 
@@ -59,6 +60,7 @@ private:
     IconButton stopButton     { "Stop", IconButton::Icon::stop };
     IconButton nextButton     { "Next", IconButton::Icon::next };
     juce::TextButton addButton { "Add files..." }, saveButton { "Save..." };
+    LevelMeter levelMeter { player.getLevels() };
     PlaylistView playlistView { playlist };
     juce::TooltipWindow tooltips { this };
 

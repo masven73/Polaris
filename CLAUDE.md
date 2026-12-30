@@ -11,9 +11,10 @@ Simple audio player for Windows (C++17, JUCE 9.0.6). README.md has the user guid
 - `Source/FileSearch`: finds the audio files in folders and playlists. `MainComponent` runs it, and `Player::open`, on background
   threads, so slow drives do not freeze the window.
 - `Source/Audio/Player`: opens and plays one file. Doesn't open the sound card, so the tests can pull its output.
+- `Source/Audio/LevelMeasurer`: measures the sound on its way to the sound card, for `GUI/LevelMeter`.
 - `Source/Audio/Mp3Reader`: corrects the length and seeking of JUCE's MP3 reader (see its header for why).
-- `Source/GUI/`: `MainComponent` connects everything and owns the sound card; `PlaylistView`, `IconButton`,
-  `DarkLookAndFeel` (Northlight's colours).
+- `Source/GUI/`: `MainComponent` connects everything and owns the sound card; `PlaylistView`, `LevelMeter`,
+  `IconButton`, `DarkLookAndFeel` (Northlight's colours).
 - `Resources/`: the app icon (`Polaris.ico`, compiled in by `Polaris.rc`), drawn by `MakeIcon.ps1`: edit and rerun
   the script instead of editing the .ico.
 - `Install.ps1`: installs the Release build for the current user and registers its file types. A new audio format

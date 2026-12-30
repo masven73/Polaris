@@ -73,11 +73,11 @@ MainComponent::MainComponent()
 
     for (auto* child : std::initializer_list<juce::Component*> { &title, &info, &positionText, &seekBar, &lengthText,
                                                                  &previousButton, &playButton, &stopButton, &nextButton,
-                                                                 &volumeText, &volume, &addButton, &saveButton, &playlistView })
+                                                                 &volumeText, &volume, &addButton, &saveButton, &levelMeter, &playlistView })
         addAndMakeVisible (child);
 
     setWantsKeyboardFocus (true);
-    setSize (600, 520);
+    setSize (600, 536);
 
     deviceError = deviceManager.initialiseWithDefaultDevices (0, 2);
     sourcePlayer.setSource (&player.getAudioSource());
@@ -304,6 +304,7 @@ void MainComponent::timerCallback()
             player.stop();
     }
 
+    levelMeter.refresh();
     updateControls();
 }
 
@@ -427,6 +428,8 @@ void MainComponent::resized()
     volume.setBounds (controls.removeFromRight (juce::jmin (130, controls.getWidth() - 60)));
     volumeText.setBounds (controls.removeFromRight (60));
 
-    area.removeFromTop (14);
+    area.removeFromTop (10);
+    levelMeter.setBounds (area.removeFromTop (12));
+    area.removeFromTop (8);
     playlistView.setBounds (area);
 }

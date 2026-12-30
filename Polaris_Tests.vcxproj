@@ -42,6 +42,7 @@
     <ClCompile Include="Tests\Main.cpp" />
     <ClCompile Include="Tests\FileSearchTests.cpp" />
     <ClCompile Include="Tests\PlaylistFileTests.cpp" />
+    <ClCompile Include="Tests\LevelMeasurerTests.cpp" />
     <ClCompile Include="Tests\PlayerTests.cpp" />
     <ClCompile Include="Tests\PlaylistTests.cpp" />
     <ClCompile Include="Tests\SingleInstanceTests.cpp" />

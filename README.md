@@ -29,6 +29,8 @@ The app isn't code-signed, so Windows SmartScreen may warn the first time: choos
   folder with the playlist in it.
 - Double-click a track to play it. The next one starts by itself; files that can't be played are skipped.
 - **Previous** goes to the start of the track first, if more than 3 seconds have played.
+- The meter above the list shows how loud the sound is, left above right, with the volume applied. The single light ahead
+  is the highest peak of the last second. The right end is the loudest a sound card can play.
 
 | Key | Does |
 |---|---|

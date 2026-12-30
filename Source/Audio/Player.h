@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Audio/LevelMeasurer.h"
 #include <juce_audio_devices/juce_audio_devices.h>
 #include <juce_audio_formats/juce_audio_formats.h>
 
@@ -12,7 +13,10 @@ public:
     Player();
     ~Player();
 
-    juce::AudioSource& getAudioSource() noexcept    { return transport; }
+    juce::AudioSource& getAudioSource() noexcept    { return levelMeasurer; }
+
+    // How loud the sound is that is played now, with the volume applied
+    const LevelMeasurer& getLevels() const noexcept { return levelMeasurer; }
 
     bool canOpen (const juce::File& file) const;    // by file extension only
     juce::String getWildcard() const                { return formatManager.getWildcardForAllFormats(); }
@@ -45,6 +49,7 @@ private:
     juce::TimeSliceThread readAheadThread { "Polaris read-ahead" };   // decodes files, so the audio thread doesn't have to
     std::unique_ptr<juce::AudioFormatReaderSource> readerSource;
     juce::AudioTransportSource transport;
+    LevelMeasurer levelMeasurer { transport };
     double length = 0.0;
     bool wantsToPlay = false;
 
